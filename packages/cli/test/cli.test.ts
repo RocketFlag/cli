@@ -778,6 +778,41 @@ describe("rocketflag CLI commands", () => {
       });
     });
 
+    it("passes --creator filter and formats API-created flag attribution", async () => {
+      const apiFlag: PublicFlag = {
+        ...sampleFlags[0]!,
+        createdBy: "uid-sarah",
+        createdByName: "Sarah Chen",
+        createdViaApi: true,
+      };
+      const fetchMock = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(jsonResponse({ flags: [apiFlag] }))
+        .mockResolvedValueOnce(jsonResponse(apiFlag));
+
+      const listHarness = createHarness({
+        fetch: fetchMock,
+        env: { ROCKETFLAG_TOKEN: "rf_tok" },
+      });
+      const listCode = await runCli(
+        ["flags", "list", "--creator", "me"],
+        listHarness.io,
+      );
+      expect(listCode).toBe(EXIT_OK);
+      expect(String(fetchMock.mock.calls[0]![0])).toBe(
+        "https://api.rocketflag.app/api/v1/flags?creator=me",
+      );
+      expect(listHarness.getStdout()).toContain("Sarah Chen (API)");
+
+      const getHarness = createHarness({
+        fetch: fetchMock,
+        env: { ROCKETFLAG_TOKEN: "rf_tok" },
+      });
+      const getCode = await runCli(["flags", "get", "Fg1"], getHarness.io);
+      expect(getCode).toBe(EXIT_OK);
+      expect(getHarness.getStdout()).toContain("Creator: Sarah Chen (API)");
+    });
+
     it("gets a flag using repo defaultEnv and normalizes empty env to undefined", async () => {
       await saveRepoConfig(repoDir, {
         projectId: "PjMulti1",

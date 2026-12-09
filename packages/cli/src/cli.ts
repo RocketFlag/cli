@@ -28,7 +28,7 @@ Commands:
   whoami                        Inspect active session or API token, permissions, and project environments
   projects list                 List projects accessible to your account or API token
   init                          Initialise .rocketflag.json in the current repository
-  flags list [--name <exact>]   List feature flags in the project
+  flags list [--name <exact>] [--creator <me|name|id>]  List feature flags in the project
   flags get <id> [--env <env>]  Fetch details for a feature flag
   flags create <name> [options] Create a new feature flag
   flags update <id> [options]   Update a feature flag's state, percentage, cohorts, or audience

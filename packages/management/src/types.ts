@@ -34,6 +34,8 @@ export interface TokenInfo {
   expiresAt: number | null;
   /** Present when `kind === "user"` (`rfu_...` CLI session). */
   user?: CliSessionUser;
+  createdBy?: string;
+  createdByName?: string;
 }
 
 export interface EnvironmentState {
@@ -49,6 +51,8 @@ export type FlagKind = "flag" | "groupflag";
 export interface PublicFlag {
   id: string;
   name: string;
+  description?: string;
+  tags?: string[];
   kind: FlagKind;
   /** Present when a groupflag is projected to a single environment via `?env=`. */
   environment?: string;
@@ -62,6 +66,10 @@ export interface PublicFlag {
   audienceId?: string | null;
   /** Present on unprojected `groupflag` shapes (`kind === "groupflag"` without `?env=`). */
   environments?: Record<string, EnvironmentState>;
+  createdBy?: string;
+  createdByName?: string;
+  createdViaApi?: boolean;
+  createdAt?: number;
   updatedAt: number;
 }
 

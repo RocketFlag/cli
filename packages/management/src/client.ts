@@ -167,10 +167,16 @@ export class RocketFlagManagementClient {
     });
   }
 
-  public async listFlags(options?: { name?: string }): Promise<PublicFlag[]> {
+  public async listFlags(options?: {
+    name?: string;
+    creator?: string;
+  }): Promise<PublicFlag[]> {
     const query = new URLSearchParams();
     if (options?.name !== undefined && options.name !== "") {
       query.set("name", options.name);
+    }
+    if (options?.creator !== undefined && options.creator.trim() !== "") {
+      query.set("creator", options.creator.trim());
     }
     const response = await this.request<{ flags: PublicFlag[] }>("/api/v1/flags", {
       method: "GET",
