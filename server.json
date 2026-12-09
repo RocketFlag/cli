@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.RocketFlag/rocketflag",
+  "title": "RocketFlag",
+  "description": "Hosted MCP server for RocketFlag feature flags. Inspect projects, list, create, update, and toggle flags via Streamable HTTP.",
+  "version": "1.0.0",
+  "websiteUrl": "https://docs.rocketflag.app/dev/cli-and-mcp/",
+  "repository": {
+    "url": "https://github.com/RocketFlag/cli",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.rocketflag.app/mcp/v1",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token using a RocketFlag project API token (Bearer rf_...)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
