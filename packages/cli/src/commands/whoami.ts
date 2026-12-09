@@ -161,6 +161,12 @@ export async function runWhoamiCommand(
           : "none";
 
     writeLine(io, `Token: ${tokenInfo.name} (${tokenInfo.id})`);
+    if (tokenInfo.createdByName || tokenInfo.createdBy) {
+      writeLine(
+        io,
+        `Created by: ${tokenInfo.createdByName ?? tokenInfo.createdBy}`,
+      );
+    }
     if (tokenInfo.permission) {
       writeLine(io, `Permission: ${tokenInfo.permission}`);
     }

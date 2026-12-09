@@ -56,10 +56,22 @@ function summarizeFlagState(flag: PublicFlag): string {
   return "unknown";
 }
 
+function formatCreatorLabel(flag: PublicFlag): string {
+  const name = flag.createdByName?.trim();
+  if (!name) {
+    return "";
+  }
+  return flag.createdViaApi ? `${name} (API)` : name;
+}
+
 function printHumanFlagDetail(io: CliIo, flag: PublicFlag): void {
   writeLine(io, `ID: ${flag.id}`);
   writeLine(io, `Name: ${flag.name}`);
   writeLine(io, `Kind: ${flag.kind}`);
+  const creator = formatCreatorLabel(flag);
+  if (creator) {
+    writeLine(io, `Creator: ${creator}`);
+  }
   if (flag.environment) {
     writeLine(io, `Environment: ${flag.environment}`);
   }
@@ -156,6 +168,7 @@ async function runFlagsList(args: string[], io: CliIo): Promise<number> {
       args,
       options: {
         name: { type: "string" },
+        creator: { type: "string" },
         project: { type: "string" },
         token: { type: "string" },
         "api-url": { type: "string" },
@@ -173,7 +186,7 @@ async function runFlagsList(args: string[], io: CliIo): Promise<number> {
   if (parsed.values.help) {
     writeLine(
       io,
-      "Usage: rocketflag flags list [--name <exact>] [--project <id>] [--token <token>] [--api-url <url>] [--json]",
+      "Usage: rocketflag flags list [--name <exact>] [--creator <me|name|id>] [--project <id>] [--token <token>] [--api-url <url>] [--json]",
     );
     return EXIT_OK;
   }
@@ -190,7 +203,11 @@ async function runFlagsList(args: string[], io: CliIo): Promise<number> {
 
   try {
     const nameFilter = normalizeOptionalEnv(parsed.values.name);
-    const flags = await client.listFlags({ name: nameFilter });
+    const creatorFilter = normalizeOptionalEnv(parsed.values.creator);
+    const flags = await client.listFlags({
+      name: nameFilter,
+      creator: creatorFilter,
+    });
 
     if (parsed.values.json) {
       writeJson(io, { flags });
@@ -206,11 +223,15 @@ async function runFlagsList(args: string[], io: CliIo): Promise<number> {
       flag.id,
       flag.name,
       flag.kind,
+      formatCreatorLabel(flag) || "-",
       summarizeFlagState(flag),
     ]);
     writeLine(
       io,
-      formatTable(["ID", "NAME", "KIND", "STATE / ENVIRONMENTS"], rows),
+      formatTable(
+        ["ID", "NAME", "KIND", "CREATOR", "STATE / ENVIRONMENTS"],
+        rows,
+      ),
     );
     return EXIT_OK;
   } catch (err) {

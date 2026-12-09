@@ -372,6 +372,18 @@ describe("@rocketflag/management", () => {
       const [url] = fetchMock.mock.calls[0]!;
       expect(String(url)).toBe("https://api.rocketflag.app/api/v1/flags?name=new-checkout");
     });
+
+    it("appends ?creator= filter when creator is provided", async () => {
+      const fetchMock = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(jsonResponse({ flags: [sampleFlag] }));
+
+      const client = createManagementClient({ token: "rf_tok", fetch: fetchMock });
+      await client.listFlags({ creator: " me " });
+
+      const [url] = fetchMock.mock.calls[0]!;
+      expect(String(url)).toBe("https://api.rocketflag.app/api/v1/flags?creator=me");
+    });
   });
 
   describe("getFlag()", () => {
